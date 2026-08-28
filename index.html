@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard produktivitas personal: jam, sapaan, timer fokus, daftar tugas, dan tautan cepat." />
+  <title>Dashboard Produktivitas</title>
+
+  <!--
+    Theme is applied by ThemeManager.init() at DOMContentLoaded — before
+    first paint — by adding/removing the "dark-mode" class on <body>.
+    No FOUC because the class is applied synchronously on the first event
+    (DOMContentLoaded fires before the first frame is rendered).
+  -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===================================================================
+       App Header
+  ==================================================================== -->
+  <header class="app-header" role="banner">
+    <span class="app-title">📋 Dashboard</span>
+
+    <button
+      id="theme-toggle"
+      class="theme-toggle-btn"
+      aria-label="Switch to Dark Mode"
+      title="Switch to Dark Mode"
+      type="button"
+    >
+      <span class="theme-icon" aria-hidden="true">🌙</span>
+      <span class="theme-label">Mode Gelap</span>
+    </button>
+  </header>
+
+  <!-- ===================================================================
+       Main Content
+  ==================================================================== -->
+  <main class="app-main" role="main">
+    <div class="dashboard-grid">
+
+      <!-- ---------------------------------------------------------------
+           Widget 1: Greeting (top-left)
+      --------------------------------------------------------------- -->
+      <section
+        class="card widget--greeting"
+        aria-label="Sapaan dan Waktu"
+      >
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">👋</span>
+          <h2>Selamat Datang</h2>
+        </div>
+
+        <div class="greeting-widget">
+          <!-- Clock -->
+          <time id="clock-display" class="clock-display" aria-live="off" aria-label="Jam saat ini">
+            00:00
+          </time>
+
+          <!-- Date -->
+          <p id="date-display" class="date-display" aria-live="off" aria-label="Tanggal saat ini">
+            Memuat tanggal…
+          </p>
+
+          <!-- Greeting text -->
+          <p
+            id="greeting-text"
+            class="greeting-text"
+            role="heading"
+            aria-level="3"
+            title="Klik untuk ubah nama"
+          >
+            Selamat Datang, Pengguna!
+          </p>
+
+          <hr class="divider" aria-hidden="true" />
+
+          <!-- Name editor -->
+          <div class="name-editor">
+            <label class="name-editor-label" for="name-input">
+              ✏️ Ubah Nama Saya
+            </label>
+            <div class="name-editor-row">
+              <input
+                type="text"
+                id="name-input"
+                class="input"
+                placeholder="Nama kamu…"
+                maxlength="50"
+                aria-label="Masukkan nama Anda"
+                autocomplete="given-name"
+              />
+              <button
+                id="name-save-btn"
+                class="btn btn-primary"
+                type="button"
+                aria-label="Simpan nama"
+              >
+                Simpan
+              </button>
+            </div>
+            <div
+              id="name-feedback"
+              class="name-feedback hidden"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           Widget 2: Focus Timer (top-right)
+      --------------------------------------------------------------- -->
+      <section
+        class="card widget--timer"
+        aria-label="Focus Timer Pomodoro"
+      >
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">⏱️</span>
+          <h2>Focus Timer</h2>
+        </div>
+
+        <div class="timer-widget">
+          <!-- Progress ring + display -->
+          <div class="timer-ring-wrapper" aria-hidden="true">
+            <svg class="timer-ring-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background track -->
+              <circle
+                class="timer-track"
+                cx="60" cy="60" r="54"
+                fill="none"
+                stroke-width="8"
+              />
+              <!-- Progress arc -->
+              <circle
+                id="timer-progress-circle"
+                class="timer-progress"
+                cx="60" cy="60" r="54"
+                fill="none"
+                stroke-width="8"
+                stroke-dasharray="339.292"
+                stroke-dashoffset="0"
+              />
+            </svg>
+            <div class="timer-display-overlay">
+              <span
+                id="timer-display"
+                class="timer-display"
+                role="timer"
+                aria-label="Waktu tersisa"
+                aria-live="off"
+              >
+                25:00
+              </span>
+            </div>
+          </div>
+
+          <!-- Timer complete banner -->
+          <div
+            id="timer-complete-banner"
+            class="timer-complete-banner hidden"
+            role="alert"
+            aria-live="assertive"
+          >
+            🎉 Sesi fokus selesai! Waktunya istirahat.
+          </div>
+
+          <!-- Controls -->
+          <div class="timer-controls" role="group" aria-label="Kontrol timer">
+            <button
+              id="timer-start"
+              class="btn btn-primary"
+              type="button"
+              aria-label="Mulai timer"
+            >
+              ▶ Mulai
+            </button>
+            <button
+              id="timer-stop"
+              class="btn btn-secondary"
+              type="button"
+              aria-label="Hentikan timer"
+              disabled
+            >
+              ⏸ Stop
+            </button>
+            <button
+              id="timer-reset"
+              class="btn btn-ghost"
+              type="button"
+              aria-label="Reset timer ke 25 menit"
+            >
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           Widget 3: Todo List (bottom-left)
+      --------------------------------------------------------------- -->
+      <section
+        class="card widget--todo"
+        aria-label="Daftar Tugas"
+      >
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">✅</span>
+          <h2>Daftar Tugas</h2>
+        </div>
+
+        <div class="todo-widget">
+          <!-- Add task row -->
+          <div class="todo-add-row" role="group" aria-label="Tambah tugas baru">
+            <input
+              type="text"
+              id="todo-input"
+              class="input"
+              placeholder="Tulis tugas baru… (Enter untuk tambah)"
+              maxlength="255"
+              aria-label="Deskripsi tugas baru"
+              autocomplete="off"
+            />
+            <button
+              id="todo-add-btn"
+              class="btn btn-primary"
+              type="button"
+              aria-label="Tambah tugas"
+            >
+              + Tambah
+            </button>
+          </div>
+
+          <!-- Warning area -->
+          <div
+            id="todo-warning"
+            class="warning-msg hidden"
+            role="alert"
+            aria-live="polite"
+          ></div>
+
+          <!-- Task list -->
+          <ul
+            id="todo-list"
+            class="todo-list"
+            aria-label="Daftar tugas"
+            aria-live="polite"
+          >
+            <!-- Rendered by TodoList.render() -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------
+           Widget 4: Quick Links (bottom-right)
+      --------------------------------------------------------------- -->
+      <section
+        class="card widget--links"
+        aria-label="Tautan Cepat"
+      >
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">🔗</span>
+          <h2>Tautan Cepat</h2>
+        </div>
+
+        <div class="links-widget">
+          <!-- Add link form -->
+          <div class="links-add-form" role="group" aria-label="Tambah tautan baru">
+            <div class="links-add-row">
+              <input
+                type="text"
+                id="link-label-input"
+                class="input"
+                placeholder="Label (misal: GitHub)"
+                aria-label="Label tautan"
+                autocomplete="off"
+              />
+            </div>
+            <div class="links-add-row">
+              <input
+                type="url"
+                id="link-url-input"
+                class="input"
+                placeholder="URL (https://…)"
+                aria-label="URL tautan"
+                autocomplete="off"
+              />
+              <button
+                id="link-add-btn"
+                class="btn btn-primary"
+                type="button"
+                aria-label="Tambah tautan"
+              >
+                + Simpan
+              </button>
+            </div>
+          </div>
+
+          <!-- Warning area -->
+          <div
+            id="link-warning"
+            class="warning-msg hidden"
+            role="alert"
+            aria-live="polite"
+          ></div>
+
+          <!-- Links container -->
+          <div
+            id="links-container"
+            class="links-container"
+            aria-label="Daftar tautan cepat"
+            aria-live="polite"
+          >
+            <!-- Rendered by QuickLinks.render() -->
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.dashboard-grid -->
+  </main><!-- /.app-main -->
+
+  <!-- Script loaded at end of body so DOM is ready -->
+  <script src="js/app.js"></script>
+</body>
+</html>
